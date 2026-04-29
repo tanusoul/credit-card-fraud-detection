@@ -15,7 +15,44 @@ Credit card fraud costs the global economy $33B+ annually. Traditional rule-base
 ---
 
 ## Architecture
-Transaction Data → Preprocessing → SMOTE Balancing → XGBoost → Fraud Score → API Alert
+
+    ┌─────────────────────────────────────────────────────┐
+    │                    DATA LAYER                       │
+    │         Kaggle CSV → data/raw/creditcard.csv        │
+    └──────────────────────┬──────────────────────────────┘
+                           │
+    ┌──────────────────────▼──────────────────────────────┐
+    │               PREPROCESSING LAYER                   │
+    │   • Drop Nulls    • Scale Amount & Time             │
+    │   • Remove Duplicates  • Engineer Features          │
+    └──────────────────────┬──────────────────────────────┘
+                           │
+    ┌──────────────────────▼──────────────────────────────┐
+    │              BALANCING LAYER (SMOTE)                │
+    │   • Fraud: 0.17% → balanced to 50%                 │
+    │   • Applied only on training data                   │
+    └──────────────────────┬──────────────────────────────┘
+                           │
+    ┌──────────────────────▼──────────────────────────────┐
+    │                  MODEL LAYER                        │
+    │   • Logistic Regression  (baseline)                 │
+    │   • Random Forest        (ensemble)                 │
+    │   • XGBoost              (primary)                  │
+    └──────────────────────┬──────────────────────────────┘
+                           │
+    ┌──────────────────────▼──────────────────────────────┐
+    │                 OUTPUT LAYER                        │
+    │   • Fraud Probability Score (0 to 1)                │
+    │   • Binary Prediction (0=Legit, 1=Fraud)            │
+    │   • Alert Triggered if Score >= 0.5                 │
+    └──────────────────────┬──────────────────────────────┘
+                           │
+    ┌──────────────────────▼──────────────────────────────┐
+    │                   API LAYER                         │
+    │   • FastAPI POST /predict  (single transaction)
+         • FastAPI POST /predict/batch  (multiple)         │
+    │   • Swagger UI at localhost:8000/docs               │
+    └─────────────────────────────────────────────────────┘
 ---
 
 ## Tech Stack
@@ -79,21 +116,30 @@ http://localhost:8000/docs
 ---
 
 ## Project Structure
-├── data/          # Raw and processed datasets
-├── src/           # Core modules
-│   ├── preprocess.py
-│   ├── features.py
-│   ├── train.py
-│   ├── evaluate.py
-│   ├── simulate.py
-│   └── predict.py
-├── api/           # FastAPI application
-├── models/        # Saved model files
-├── outputs/       # Charts and fraud alerts
-├── images/        # Screenshots for README
-├── main.py        # Run full pipeline
-└── requirements.txt
----
+
+    Credit-Card-Fraud-Detection/
+    │
+    ├── data/
+    │   ├── raw/                  
+    │   └── processed/            
+    │
+    ├── src/
+    │   ├── preprocess.py         
+    │   ├── features.py           
+    │   ├── train.py              
+    │   ├── evaluate.py           
+    │   ├── simulate.py           
+    │   └── predict.py            
+    │
+    ├── api/
+    │   └── app.py                
+    │
+    ├── models/                   
+    ├── outputs/                  
+    ├── images/                   
+    ├── main.py                   
+    └── requirements.txt
+----
 
 ## Key Features
 - Handles class imbalance with SMOTE
